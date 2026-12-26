@@ -112,7 +112,7 @@ namespace NotepadPro
                 case TextEncoding.Utf8:
                     return new UTF8Encoding(false).GetBytes(text);
                 case TextEncoding.Utf8Bom:
-                    return new UTF8Encoding(true).GetBytes(text);
+                    return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(text)).ToArray();
                 case TextEncoding.Utf16Le:
                     return Encoding.Unicode.GetBytes(text);
                 case TextEncoding.Utf16LeBom:

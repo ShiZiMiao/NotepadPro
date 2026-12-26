@@ -27,7 +27,12 @@ namespace NotepadPro.UI
             MinimizeBox = false;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(420, 250);
+
+            // Lay out in 96-DPI logical units; WinForms scales the form and its
+            // controls to the current Windows display scaling (125%, 150%, ...).
+            AutoScaleMode = AutoScaleMode.Dpi;
+            AutoSize = true;
+            AutoSizeMode = AutoSizeMode.GrowAndShrink;
             Font = new Font("Segoe UI", 9f);
 
             foreach (var family in FontFamily.Families)
@@ -38,6 +43,7 @@ namespace NotepadPro.UI
             if (_fontCombo.SelectedIndex < 0) _fontCombo.Text = settings.FontName;
             _size.Value = Math.Clamp(settings.FontSize, 6, 48);
             _tabWidth.Value = Math.Clamp(settings.TabWidth, 1, 16);
+            _useSpaces.Text = L.Get("settings.usespaces");
             _useSpaces.Checked = settings.UseSpaces;
             _theme.Items.AddRange(new object[] { L.Get("settings.theme.light"), L.Get("settings.theme.dark") });
             _theme.SelectedIndex = settings.Theme == AppTheme.Dark ? 1 : 0;
@@ -46,46 +52,86 @@ namespace NotepadPro.UI
                 L.Get("settings.language.auto"), "中文（简体）", "English"
             });
             _language.SelectedIndex = (int)settings.Language;
+            _remember.Text = L.Get("settings.remember");
             _remember.Checked = settings.RememberSession;
 
-            int y = 18;
+            var layout = new TableLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2,
+                Padding = new Padding(18, 14, 18, 14)
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+            int row = 0;
             void Row(Control label, Control input)
             {
-                label.Location = new Point(18, y + 3);
-                input.Location = new Point(150, y);
-                Controls.Add(label);
-                Controls.Add(input);
-                y += 32;
+                label.AutoSize = true;
+                label.Anchor = AnchorStyles.Left;
+                label.Margin = new Padding(0, 0, 18, 8);
+                input.Margin = new Padding(0, 0, 0, 8);
+                layout.Controls.Add(label, 0, row);
+                layout.Controls.Add(input, 1, row);
+                layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                row++;
             }
 
-            Row(new Label { Text = L.Get("settings.font"), AutoSize = true }, _fontCombo);
-            Row(new Label { Text = L.Get("settings.fontsize"), AutoSize = true }, _size);
-            Row(new Label { Text = L.Get("settings.tabwidth"), AutoSize = true }, _tabWidth);
-            _useSpaces.Location = new Point(150, y);
-            Controls.Add(_useSpaces);
-            y += 32;
-            Row(new Label { Text = L.Get("settings.theme"), AutoSize = true }, _theme);
-            Row(new Label { Text = L.Get("settings.language"), AutoSize = true }, _language);
-            _remember.Location = new Point(150, y);
-            Controls.Add(_remember);
-            y += 36;
+            void CheckRow(Control box)
+            {
+                box.Anchor = AnchorStyles.Left;
+                box.Margin = new Padding(0, 0, 0, 8);
+                layout.Controls.Add(box, 1, row);
+                layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                row++;
+            }
+
+            Row(new Label { Text = L.Get("settings.font") }, _fontCombo);
+            Row(new Label { Text = L.Get("settings.fontsize") }, _size);
+            Row(new Label { Text = L.Get("settings.tabwidth") }, _tabWidth);
+            CheckRow(_useSpaces);
+            Row(new Label { Text = L.Get("settings.theme") }, _theme);
+            Row(new Label { Text = L.Get("settings.language") }, _language);
+            CheckRow(_remember);
 
             var ok = new Button
             {
                 Text = L.Get("dialog.ok"),
                 DialogResult = DialogResult.OK,
-                Size = new Size(88, 26),
-                Location = new Point(ClientSize.Width - 190, y)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                MinimumSize = new Size(88, 27)
             };
             var cancel = new Button
             {
                 Text = L.Get("dialog.cancel"),
                 DialogResult = DialogResult.Cancel,
-                Size = new Size(88, 26),
-                Location = new Point(ClientSize.Width - 96, y)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                MinimumSize = new Size(88, 27)
             };
-            Controls.Add(ok);
-            Controls.Add(cancel);
+            var buttons = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Anchor = AnchorStyles.Right,
+                Margin = new Padding(0, 8, 0, 0)
+            };
+            ok.Margin = new Padding(0, 0, 8, 0);
+            cancel.Margin = new Padding(0);
+            buttons.Controls.Add(ok);
+            buttons.Controls.Add(cancel);
+            layout.Controls.Add(buttons, 0, row);
+            layout.SetColumnSpan(buttons, 2);
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            Controls.Add(layout);
+            // Assign the 96-DPI baseline after the controls exist so WinForms
+            // scales them and the dialog to the current display DPI.
+            AutoScaleDimensions = new SizeF(96F, 96F);
             AcceptButton = ok;
             CancelButton = cancel;
         }

@@ -47,6 +47,8 @@ namespace NotepadPro
 
         private FindReplaceDialog? _findDialog;
         private bool _fullscreen;
+        private bool _checkingUpdates;
+        private bool _suppressClosePrompt;
         private FormWindowState _preFullscreenState = FormWindowState.Normal;
         private Rectangle _preFullscreenBounds;
 
@@ -124,7 +126,7 @@ namespace NotepadPro
             _split.Panel1Collapsed = true;
             _split.FixedPanel = FixedPanel.Panel1;
 
-            _status.SizingGrip = true;
+            _status.SizingGrip = false; // leave the full width for status labels at high DPI
             _status.Padding = new Padding(6, 1, 6, 1);
 
             var rightArea = new ToolStripContainer { Dock = DockStyle.Fill };
@@ -254,6 +256,8 @@ namespace NotepadPro
             AddMenuItem(mTools, "menu.tools.options", (_, _) => ShowSettings());
 
             var mHelp = AddTopMenu("menu.help");
+            AddMenuItem(mHelp, "menu.help.checkupdates", (_, _) => CheckForUpdates());
+            mHelp.DropDownItems.Add(new ToolStripSeparator());
             AddMenuItem(mHelp, "menu.help.about", (_, _) => new AboutDialog().ShowDialog(this));
 
             _recent.Changed += RefreshRecentMenu;
@@ -708,7 +712,13 @@ namespace NotepadPro
         {
             var doc = ActiveDocument;
             if (doc == null) return;
+            if (doc.Encoding == encoding)
+            {
+                UpdateEncodingChecks();
+                return;
+            }
             doc.Encoding = encoding;
+            doc.SetDirty(true);
             UpdateEncodingChecks();
             UpdateUIState();
         }
@@ -1004,6 +1014,75 @@ namespace NotepadPro
             UpdateUIState();
         }
 
+        private async void CheckForUpdates()
+        {
+            if (_checkingUpdates) return;
+            _checkingUpdates = true;
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                using var service = new UpdateService();
+                var result = await service.CheckForUpdateAsync();
+                if (!result.UpdateAvailable || result.Latest == null)
+                {
+                    MessageBox.Show(this,
+                        string.Format(L.Get("update.uptodate"), result.CurrentVersion),
+                        L.Get("update.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                using var dlg = new UpdateDialog(service, result.Latest, result.CurrentVersion);
+                if (dlg.ShowDialog(this) == DialogResult.OK && dlg.InstallRequested &&
+                    dlg.DownloadedInstallerPath is string installer)
+                {
+                    RunUpdateInstaller(installer);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this,
+                    string.Format(L.Get("update.checkfailed"), ex.Message),
+                    L.Get("update.title"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+                _checkingUpdates = false;
+            }
+        }
+
+        private void RunUpdateInstaller(string installerPath)
+        {
+            int dirty = _documents.Count(d => d.IsDirty);
+            if (dirty > 0)
+            {
+                var choice = MessageBox.Show(
+                    string.Format(L.Get("msg.closemany.body"), dirty),
+                    L.Get("msg.closemany.title"),
+                    MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                if (choice == DialogResult.Cancel) return;
+                if (choice == DialogResult.Yes && !SaveAllDocuments()) return;
+            }
+
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = installerPath,
+                    UseShellExecute = true
+                });
+                _suppressClosePrompt = true;
+                try { Close(); }
+                finally { _suppressClosePrompt = false; }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this,
+                    string.Format(L.Get("update.launchfailed"), ex.Message),
+                    L.Get("update.title"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void ApplyThemeSetting()
         {
             ThemeManager.Apply(_settings.Theme);
@@ -1281,7 +1360,7 @@ namespace NotepadPro
 
         private void OnMainFormClosing(object? sender, FormClosingEventArgs e)
         {
-            if (e.CloseReason == CloseReason.UserClosing)
+            if (e.CloseReason == CloseReason.UserClosing && !_suppressClosePrompt)
             {
                 int dirty = _documents.Count(d => d.IsDirty);
                 if (dirty > 0)

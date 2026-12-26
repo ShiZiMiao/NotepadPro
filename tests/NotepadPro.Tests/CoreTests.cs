@@ -81,6 +81,17 @@ namespace NotepadPro.Tests
         }
 
         [Fact]
+        public void Encode_Utf8Bom_WritesBomPreamble()
+        {
+            var bytes = EncodingDetector.Encode("hello", TextEncoding.Utf8Bom);
+            Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, bytes.Take(3).ToArray());
+            Assert.Equal("hello", Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3));
+
+            var plain = EncodingDetector.Encode("hello", TextEncoding.Utf8);
+            Assert.Equal(Encoding.UTF8.GetBytes("hello"), plain);
+        }
+
+        [Fact]
         public void MenuKey_RoundTrips()
         {
             foreach (var enc in new[]

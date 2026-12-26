@@ -1,7 +1,7 @@
 # NotepadPro
 
 一个为 Windows 打造的轻量、干净、无广告的源代码编辑器。多标签编辑、语法高亮、
-查找替换、编码与行尾转换——全部核心功能，本地运行，不联网。
+查找替换、编码与行尾转换——全部核心功能本地运行，仅在检查更新时访问 GitHub。
 
 **全部代码为原创实现**。编辑内核基于开源的
 [Scintilla](https://www.scintilla.org/) 编辑组件（通过 MIT 协议的
@@ -24,10 +24,13 @@ Scintilla5.NET 封装）。
 - **编码支持**：ANSI（GBK/GB18030）、UTF-8、UTF-8 BOM、UTF-16 LE/BE 自动检测、
   菜单一键互转；CRLF / LF / CR 行尾显示与转换
 - **界面**：中英双语（跟随系统，设置中切换）；亮色 / 深色主题（含深色标题栏）；
-  Ctrl+滚轮缩放；自动换行；显示空白与行尾符；F11 全屏
+  适配 Windows 显示缩放（125% / 150% 等 DPI）；Ctrl+滚轮缩放；自动换行；
+  显示空白与行尾符；F11 全屏
 - **状态栏**：完整路径、长度、行数、行列号、选区字数、行尾类型、编码、
   插入/覆盖、缩放比
 - **侧边栏**：文件夹工作区（带文件系统监视自动刷新）+ 最近文件
+- **更新**：帮助 → 检查更新，基于 GitHub Releases 检测新版本、查看更新说明，
+  可直接下载并运行安装包（SHA-256 校验）
 - **贴心细节**：会话恢复（重开程序回到上次的标签与光标位置）、单实例运行
   （重复打开文件时转发给已运行窗口）、设置与最近文件持久化
 
@@ -40,7 +43,7 @@ Windows 桌面开发组件）。
 # 还原 + 编译
 dotnet build
 
-# 运行单元测试（53 个）
+# 运行单元测试（84 个）
 dotnet test
 
 # 直接运行
@@ -48,6 +51,9 @@ dotnet run --project src/NotepadPro
 
 # 发布为自包含单文件 exe（无需安装 .NET）
 dotnet publish src/NotepadPro -c Release -r win-x64 -p:PublishSingleFile=true -p:SelfContained=true -o publish
+
+# 制作安装包（需 Inno Setup 6；输出 dist\NotepadPro-Setup-1.1.0.exe）
+ISCC.exe installer\NotepadPro.iss
 ```
 
 应用程序图标由 `tools/make-icon.ps1` 脚本生成（原创绘制），可随时重新生成：
@@ -65,8 +71,9 @@ src/NotepadPro/
 ├─ Localization/    中英双语字符串表（嵌入式 JSON）
 ├─ UI/              主窗口、自绘标签条、对话框、侧边栏、主题管理
 └─ Program.cs       入口：单实例互斥 + 命名管道参数转发
-tests/NotepadPro.Tests/   xUnit 单元测试（编码/EOL/语言/持久化/本地化）
+tests/NotepadPro.Tests/   xUnit 单元测试（编码/EOL/语言/持久化/本地化/更新服务）
 tools/                    图标生成脚本
+installer/                Inno Setup 安装包脚本
 ```
 
 ## 键盘快捷键

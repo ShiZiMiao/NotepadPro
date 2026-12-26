@@ -72,6 +72,7 @@
 
   "menu.tools.options": "&Options...",
 
+  "menu.help.checkupdates": "Check for &Updates...",
   "menu.help.about": "&About NotepadPro",
 
   "toolbar.new": "New",
@@ -187,6 +188,27 @@
   "dialog.cancel": "Cancel",
   "dialog.yes": "&Yes",
   "dialog.no": "&No",
+
+  "update.title": "Check for Updates",
+  "update.available": "A new version v{0} is available (current v{1})",
+  "update.noteslabel": "Release notes:",
+  "update.nonotes": "(No release notes)",
+  "update.install": "Install Update",
+  "update.openrelease": "Open Release Page",
+  "update.close": "Later",
+  "update.cancel": "Cancel Download",
+  "update.uptodate": "You are running the latest version v{0}.",
+  "update.checkfailed": "Update check failed:\n{0}",
+  "update.downloading": "Downloading update... {0}%",
+  "update.downloaded": "Download complete.",
+  "update.cancelled": "Download cancelled.",
+  "update.downloadfailed": "Download failed:\n{0}",
+  "update.downloadfailed.short": "Download failed.",
+  "update.ready.title": "Install Update",
+  "update.ready.body": "The update installer has been downloaded to:\n{0}\n\nRun the installer now?\nSave any modified documents before continuing.",
+  "update.noinstaller": "This release does not include an installer. Open the release page to download it manually.",
+  "update.launchfailed": "Could not start the installer:\n{0}",
+  "update.openfailed": "Could not open the release page:\n{0}",
 
   "about.version": "Version {0}",
   "about.body": "NotepadPro is a lightweight source code editor for Windows:\nmulti-tab editing, syntax highlighting, find & replace,\nencoding and line-ending conversion.\n\nAll code is an original implementation.\nEditing core based on the open-source Scintilla component (MIT).",

@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>NotepadPro</RootNamespace>
     <AssemblyName>NotepadPro</AssemblyName>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>NotepadPro</Product>
     <Description>A fast, lightweight source code editor for Windows.</Description>
     <ApplicationIcon>Resources\notepadpro.ico</ApplicationIcon>
